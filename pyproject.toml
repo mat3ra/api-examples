@@ -111,6 +111,8 @@ git_describe_command = "git describe --tags --long"
 
 [tool.setuptools.packages.find]
 where = ["src/py"]
+# The mat3ra-notebooks package, a distribution of its own with its own pyproject.toml.
+exclude = ["notebooks*"]
 
 [tool.setuptools.package-data]
 "mat3ra.notebooks_utils" = [
@@ -119,8 +121,8 @@ where = ["src/py"]
 ]
 
 [tool.pytest.ini_options]
-# The mat3ra-notebooks package and its build_content.py, which are not part of this distribution.
-pythonpath = ["src/notebooks"]
+# The mat3ra-notebooks package and scripts/build_content.py, which are not part of this distribution.
+pythonpath = ["src/py/notebooks", "scripts"]
 
 [tool.black]
 line-length = 120

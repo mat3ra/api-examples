@@ -4,19 +4,19 @@ dynamic = ["version"]
 description = "Mat3ra notebooks as Markdown, with search."
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = ["mat3ra-utils"]
 
 [build-system]
 requires = ["setuptools>=64", "setuptools_scm[toml]>=6.2", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools_scm]
-root = "../.."
+root = "../../.."
 git_describe_command = "git describe --tags --long"
 
 [tool.setuptools]
 packages = ["mat3ra.notebooks"]
 
 [tool.setuptools.package-data]
-# Written by build_content.py before the build.
+# Written by scripts/build_content.py before the build.
 "mat3ra.notebooks" = ["content/**/*.md", "content/**/*.py"]

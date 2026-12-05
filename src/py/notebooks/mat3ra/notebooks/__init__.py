@@ -1,24 +1,22 @@
-import re
 from collections import Counter
 from pathlib import Path
 from typing import Dict, List, Tuple
 
+from mat3ra.utils.file.directory import read_files_by_regex
+from mat3ra.utils.string import get_markdown_title
+
 from . import db
 
-# The files JupyterLite serves, notebooks as Markdown, under its paths; written by build_content.py.
+# The files JupyterLite serves, notebooks as Markdown, under its paths; written by scripts/build_content.py.
 CONTENT_PATH = Path(__file__).parent / "content"
-FILE_SUFFIXES = (".md", ".py")
-# Markdown allows up to three spaces before a heading.
-HEADING_PATTERN = re.compile(r"^ {0,3}#+ +(.+)$", re.MULTILINE)
+FILE_REGEX = r"\.(md|py)$"
 
 
 def read_files(content_path: Path) -> Dict[str, str]:
     """
-    Returns the text of every non-blank file in content_path with a suffix of FILE_SUFFIXES, by its path there.
+    Returns the text of every non-blank file in content_path whose path matches FILE_REGEX, by its path there.
     """
-    file_paths = sorted(path for path in content_path.rglob("*") if path.suffix in FILE_SUFFIXES)
-    text_by_path = {path.relative_to(content_path).as_posix(): path.read_text(encoding="utf-8") for path in file_paths}
-    return {path: text for path, text in text_by_path.items() if text.strip()}
+    return {path: text for path, text in read_files_by_regex(content_path, FILE_REGEX).items() if text.strip()}
 
 
 # Each file's text by its served path, e.g. made/create_slab.md: how the files are listed and read.
@@ -31,8 +29,7 @@ def get_title(path: str) -> str:
     Returns the text of the first Markdown heading of the file at path, or "" when it has none; a Python file has no
     title, its path names it.
     """
-    heading = HEADING_PATTERN.search(TEXT_BY_PATH[path]) if path.endswith(".md") else None
-    return heading.group(1).strip() if heading else ""
+    return get_markdown_title(TEXT_BY_PATH[path]) if path.endswith(".md") else ""
 
 
 def find_files(query: str) -> List[Tuple[str, str]]:

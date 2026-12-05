@@ -18,8 +18,8 @@ notebooks.get_title("made/create_slab.md")  # the first Markdown heading
 From the repository root:
 
 ```bash
-python src/notebooks/build_content.py
-python -m build src/notebooks
+python scripts/build_content.py
+python -m build src/py/notebooks
 ```
 
-The first command needs `jupytext`.
+The first command needs `jupytext` and `mat3ra-utils`.

@@ -111,5 +111,5 @@ pw_scf.*
 examples/**/*.html
 .DS_Store
 
-# Written by src/notebooks/build_content.py
-src/notebooks/mat3ra/notebooks/content/
+# Written by scripts/build_content.py
+src/py/notebooks/mat3ra/notebooks/content/

@@ -60,7 +60,7 @@ jobs:
 
       # A notebook jupytext cannot read fails here, before publish-py-package releases anything.
       - name: Build mat3ra-notebooks content
-        run: python src/notebooks/build_content.py
+        run: python scripts/build_content.py
 
   publish-py-package:
     needs: [run-linter, run-py-tests]
@@ -93,10 +93,10 @@ jobs:
           TWINE_USERNAME: __token__
           TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
         run: |
-          python -m pip install jupytext
-          python src/notebooks/build_content.py
-          python -m build src/notebooks
-          twine upload --verbose src/notebooks/dist/*
+          python -m pip install jupytext mat3ra-utils
+          python scripts/build_content.py
+          python -m build src/py/notebooks
+          twine upload --verbose src/py/notebooks/dist/*
 
       # The MCP server installs the newest mat3ra-notebooks when it is deployed.
       - name: Deploy mcp-server

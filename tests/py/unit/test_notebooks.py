@@ -2,7 +2,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import jupytext
 import pytest
-from build_content import copy_scripts, write_markdown
+from build_content import write_markdown
 from mat3ra import notebooks
 
 CREATE_MATERIAL_PATH = "api/material/create_material.md"
@@ -102,12 +102,3 @@ def test_write_markdown(case, tmp_path):
 
     markdown_path = (tmp_path / "content" / case["file"]).with_suffix(".md")
     assert markdown_path.read_text(encoding="utf-8") == f"{case['markdown']}\n"
-
-
-def test_copy_scripts(tmp_path):
-    (tmp_path / "source/scripts").mkdir(parents=True)
-    (tmp_path / "source/scripts/afir_alchemi.py").write_text(SCRIPT_TEXT)
-
-    copy_scripts(tmp_path / "source", tmp_path / "content")
-
-    assert (tmp_path / "content/scripts/afir_alchemi.py").read_text() == SCRIPT_TEXT

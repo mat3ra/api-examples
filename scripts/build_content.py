@@ -1,6 +1,7 @@
 """
-Writes the notebooks, Markdown and Python files that JupyterLite publishes from this repository into the package's
-content folder, under the paths JupyterLite serves them at, notebooks as Markdown, before the package is built.
+Writes the notebooks, Markdown and Python files that JupyterLite publishes from this repository into the content
+folder of the mat3ra-notebooks package, src/py/notebooks, under the paths JupyterLite serves them at, notebooks as
+Markdown, before the package is built.
 """
 
 import re
@@ -8,9 +9,10 @@ import shutil
 from pathlib import Path
 
 import jupytext
+from mat3ra.utils.file.directory import copy_files_by_regex
 
-REPOSITORY_ROOT_PATH = Path(__file__).resolve().parents[2]
-CONTENT_PATH = Path(__file__).resolve().parent / "mat3ra/notebooks/content"
+REPOSITORY_ROOT_PATH = Path(__file__).resolve().parents[1]
+CONTENT_PATH = REPOSITORY_ROOT_PATH / "src/py/notebooks/mat3ra/notebooks/content"
 # As in UPDATE_CONTENT of scripts/build.sh in mat3ra/jupyterlite; README.ipynb is left out, its Markdown would
 # replace README.md.
 SERVED_PATH_BY_SOURCE_PATH = {
@@ -21,6 +23,8 @@ SERVED_PATH_BY_SOURCE_PATH = {
     "README.md": "README.md",
 }
 MARKDOWN_FORMAT = {"extension": ".md", "notebook_metadata_filter": "-all"}
+# The Python files, copied as they are.
+SCRIPT_REGEX = r"\.py$"
 NOTEBOOK_LINK_PATTERN = re.compile(r"(\]\((?!https?:)[^)\s]*)\.ipynb\b")
 
 
@@ -38,15 +42,6 @@ def write_markdown(source_path: Path, content_path: Path) -> None:
         markdown_path.write_text(NOTEBOOK_LINK_PATTERN.sub(r"\1.md", markdown_text), encoding="utf-8")
 
 
-def copy_scripts(source_path: Path, content_path: Path) -> None:
-    """
-    Copies each Python file in source_path to the same relative path in content_path, as it is.
-    """
-    for script_path in sorted(source_path.rglob("*.py")):
-        (content_path / script_path.relative_to(source_path)).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(script_path, content_path / script_path.relative_to(source_path))
-
-
 def build_content() -> None:
     """
     Builds CONTENT_PATH anew from SERVED_PATH_BY_SOURCE_PATH; README.md points at the files under their served paths,
@@ -55,7 +50,7 @@ def build_content() -> None:
     shutil.rmtree(CONTENT_PATH, ignore_errors=True)
     for source_path, served_path in SERVED_PATH_BY_SOURCE_PATH.items():
         write_markdown(REPOSITORY_ROOT_PATH / source_path, CONTENT_PATH / served_path)
-        copy_scripts(REPOSITORY_ROOT_PATH / source_path, CONTENT_PATH / served_path)
+        copy_files_by_regex(REPOSITORY_ROOT_PATH / source_path, CONTENT_PATH / served_path, SCRIPT_REGEX)
     readme_path = CONTENT_PATH / "README.md"
     readme_text = readme_path.read_text(encoding="utf-8")
     for source_path, served_path in SERVED_PATH_BY_SOURCE_PATH.items():
