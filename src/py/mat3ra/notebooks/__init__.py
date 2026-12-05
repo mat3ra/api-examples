@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 from mat3ra.utils.file.directory import read_files_by_regex
-from mat3ra.utils.string import get_markdown_title
+from mat3ra.utils.string.markdown import get_markdown_title
 
 from . import db
 

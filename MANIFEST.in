@@ -14,7 +14,7 @@ prune extra
 prune scripts
 prune .github
 prune actions
-prune src/py/notebooks
+prune src/py/mat3ra/notebooks
 
 # Exclude generated wheel files
 global-exclude *.whl

@@ -19,7 +19,7 @@ From the repository root:
 
 ```bash
 python scripts/build_content.py
-python -m build src/py/notebooks
+python -m build src/py/mat3ra/notebooks
 ```
 
 The first command needs `jupytext` and `mat3ra-utils`.

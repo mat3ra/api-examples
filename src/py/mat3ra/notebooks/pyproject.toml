@@ -11,11 +11,13 @@ requires = ["setuptools>=64", "setuptools_scm[toml]>=6.2", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools_scm]
-root = "../../.."
+root = "../../../.."
 git_describe_command = "git describe --tags --long"
 
 [tool.setuptools]
 packages = ["mat3ra.notebooks"]
+# This file is in the package's own folder.
+package-dir = { "mat3ra.notebooks" = "." }
 
 [tool.setuptools.package-data]
 # Written by scripts/build_content.py before the build.
