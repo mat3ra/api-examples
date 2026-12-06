@@ -67,6 +67,7 @@ dev = [
   "pip-tools>=6.13.0",
 ]
 tests = [
+  "jupytext",
   "pydantic",
   "pytest",
   "pytest-asyncio",
@@ -117,6 +118,9 @@ where = ["src/py"]
   "ipython/web/renderjson.*",
 ]
 
+[tool.pytest.ini_options]
+# The mat3ra-notebooks package and scripts/build_notebooks_content.py, which are not part of this distribution.
+pythonpath = ["notebooks/src/py", "scripts"]
 
 [tool.black]
 line-length = 120
