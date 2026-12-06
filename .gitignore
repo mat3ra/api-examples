@@ -112,4 +112,4 @@ examples/**/*.html
 .DS_Store
 
 # Written by scripts/build_content.py
-src/py/mat3ra/notebooks/content/
+mat3ra-notebooks/mat3ra/notebooks/content/

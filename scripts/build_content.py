@@ -1,7 +1,7 @@
 """
 Writes the notebooks, Markdown and Python files that JupyterLite publishes from this repository into the content
-folder of the mat3ra-notebooks package, src/py/mat3ra/notebooks, under the paths JupyterLite serves them at,
-notebooks as Markdown, before the package is built.
+folder of the mat3ra-notebooks package, in mat3ra-notebooks, under the paths JupyterLite serves them at, notebooks
+as Markdown, before the package is built.
 """
 
 import re
@@ -12,7 +12,7 @@ import jupytext
 from mat3ra.utils.file.directory import copy_files_by_regex
 
 REPOSITORY_ROOT_PATH = Path(__file__).resolve().parents[1]
-CONTENT_PATH = REPOSITORY_ROOT_PATH / "src/py/mat3ra/notebooks/content"
+CONTENT_PATH = REPOSITORY_ROOT_PATH / "mat3ra-notebooks/mat3ra/notebooks/content"
 # As in UPDATE_CONTENT of scripts/build.sh in mat3ra/jupyterlite; README.ipynb is left out, its Markdown would
 # replace README.md.
 SERVED_PATH_BY_SOURCE_PATH = {
