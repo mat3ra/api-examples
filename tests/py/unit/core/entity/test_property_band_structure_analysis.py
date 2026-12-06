@@ -22,12 +22,22 @@ MEAN_FIELD_ENERGIES = np.array([[-5.0, -4.0, -3.0], [1.0, 2.0, 1.5], [3.0, 2.5, 
 QUASIPARTICLE_ENERGIES = np.array([[-5.5, -4.5, -3.5], [0.5, 1.5, 1.0], [3.5, 3.0, 4.5]])
 NUMBER_OF_VALENCE_BANDS = 2
 
-# Corners of the L - Gamma - X - U - Gamma path of a face-centered cubic Brillouin zone (units of 2 pi / a),
-# with the number of steps from each corner to the next, as in a Quantum ESPRESSO crystal_b k-path.
-FCC_PATH_CORNERS = np.array([[0.5, 0.5, 0.5], [0.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.25, 1.0, 0.25], [0.0, 0.0, 0.0]])
-FCC_PATH_STEPS = [43, 49, 17, 52]
-FCC_PATH_CORNER_INDICES = [0, 43, 92, 109, 161]
-FCC_PATH_LABELS = ["L", "Γ", "X", "U", "Γ"]
+# Default k-path of a face-centered cubic Brillouin zone in the web application (AFLOW, made's
+# reciprocal_paths.json): Γ-X-W-K-Γ-L-U-W-L | U-X, 10 steps between corners, as a Quantum ESPRESSO crystal_b
+# k-path expands it. pw.x walks straight across the L | U jump, so both of its ends are corners too.
+# Cartesian coordinates in units of 2 pi / a.
+FCC_SYMMETRY_POINTS = {
+    "Γ": [0.0, 0.0, 0.0],
+    "X": [0.0, 1.0, 0.0],
+    "W": [0.5, 1.0, 0.0],
+    "K": [0.75, 0.75, 0.0],
+    "L": [0.5, 0.5, 0.5],
+    "U": [0.25, 1.0, 0.25],
+}
+FCC_PATH_LABELS = ["Γ", "X", "W", "K", "Γ", "L", "U", "W", "L", "U", "X"]
+FCC_PATH_CORNERS = np.array([FCC_SYMMETRY_POINTS[label] for label in FCC_PATH_LABELS])
+FCC_PATH_STEPS = [10] * (len(FCC_PATH_LABELS) - 1)
+FCC_PATH_CORNER_INDICES = list(range(0, 101, 10))
 
 
 def build_inteqp_content(spin: int = 1) -> str:
@@ -103,13 +113,13 @@ def test_get_high_symmetry_kpoint_indices_finds_the_corners_of_a_path():
 
 def test_get_high_symmetry_kpoint_indices_finds_a_repeated_corner_once():
     kpoints = build_kpoint_path(FCC_PATH_CORNERS, FCC_PATH_STEPS)
-    kpoints = np.insert(kpoints, 92, kpoints[92], axis=0)
-    assert get_high_symmetry_kpoint_indices(kpoints) == [0, 43, 93, 110, 162]
+    kpoints = np.insert(kpoints, 20, kpoints[20], axis=0)  # repeat the first W
+    assert get_high_symmetry_kpoint_indices(kpoints) == [0, 10, *range(21, 102, 10)]
 
 
 def test_get_high_symmetry_kpoint_indices_of_a_straight_path_are_its_ends():
     kpoints = build_kpoint_path(FCC_PATH_CORNERS[:2], FCC_PATH_STEPS[:1])
-    assert get_high_symmetry_kpoint_indices(kpoints) == [0, 43]
+    assert get_high_symmetry_kpoint_indices(kpoints) == [0, 10]
 
 
 def test_get_high_symmetry_points_names_the_corners_with_matching_labels():
