@@ -2,7 +2,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import jupytext
 import pytest
-from build_content import write_markdown
+from build_notebooks_content import write_markdown
 from mat3ra import notebooks
 
 CREATE_MATERIAL_PATH = "api/material/create_material.md"
@@ -64,7 +64,7 @@ MARKDOWN_CASES = [
 @pytest.fixture
 def content(tmp_path, monkeypatch):
     """
-    The package's content as build_content.py writes it: the files of TEXT_BY_PATH and a blank __init__.py.
+    The package's content as build_notebooks_content.py writes it: the files of TEXT_BY_PATH and a blank __init__.py.
     """
     for path, text in {**TEXT_BY_PATH, "made/__init__.py": ""}.items():
         (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)

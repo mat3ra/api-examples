@@ -7,7 +7,7 @@ from mat3ra.utils.string.markdown import get_markdown_title
 
 from . import db
 
-# The files JupyterLite serves, notebooks as Markdown, under its paths; written by scripts/build_content.py.
+# The files JupyterLite serves, notebooks as Markdown, under its paths; written by scripts/build_notebooks_content.py.
 CONTENT_PATH = Path(__file__).parent / "content"
 FILE_REGEX = r"\.(md|py)$"
 
