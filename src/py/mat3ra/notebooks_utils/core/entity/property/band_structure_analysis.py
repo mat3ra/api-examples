@@ -1,4 +1,5 @@
-"""Band structures along a k-point path: parsing, alignment to the valence band maximum (VBM) and band gaps.
+"""Band structures along a k-point path: parsing, high-symmetry points, alignment to the valence band maximum
+(VBM) and band gaps.
 
 No display. Kept apart from `analysis.py`, which imports pymatgen's phase diagram module at load time;
 that module needs tqdm, which JupyterLite does not install.
@@ -10,10 +11,14 @@ the GW quasiparticle corrections from a coarse k-point grid onto a fine k-point 
 
 with the k-point in Cartesian coordinates and the energies in eV. The rows run over the k-points for the
 first band, then over the k-points for the next band, and so on.
+
+None of the outputs name the high-symmetry points, so they are found from the k-points themselves, the way
+Quantum ESPRESSO's `bands.x` does: the first and last k-points, and every k-point where the path changes
+direction. A corner where the path goes on straight cannot be found this way.
 """
 
 import io
-from typing import Dict, NamedTuple
+from typing import Dict, List, NamedTuple, Sequence, Tuple
 
 import numpy as np
 
@@ -28,16 +33,22 @@ INTEQP_KPOINT_COLUMNS = slice(2, 5)
 INTEQP_MEAN_FIELD_ENERGY_COLUMN = 5
 INTEQP_QUASIPARTICLE_ENERGY_COLUMN = 6
 
+# A k-point is a corner of the path when the cosine of the angle between the steps into and out of it differs
+# from 1 by more than this; the tolerance of Quantum ESPRESSO's bands.x.
+DIRECTION_CHANGE_TOLERANCE = 1e-4
+
 
 class BandStructure(NamedTuple):
     """Band energies of one or more methods on a shared k-point path.
 
     Attributes:
+        kpoints: Cartesian k-points of shape (number of k-points, 3), in path order.
         kpoint_path_distances: Cumulative distance along the path at each k-point, starting at 0.
         band_numbers: Band number of each row of the energy arrays, in ascending order.
         energies_by_method: Energies (eV) of shape (number of bands, number of k-points), keyed by method name.
     """
 
+    kpoints: np.ndarray
     kpoint_path_distances: np.ndarray
     band_numbers: np.ndarray
     energies_by_method: Dict[str, np.ndarray]
@@ -54,6 +65,55 @@ def get_kpoint_path_distances(kpoints: np.ndarray) -> np.ndarray:
     """
     steps = np.linalg.norm(np.diff(kpoints, axis=0), axis=1)
     return np.concatenate(([0.0], np.cumsum(steps)))
+
+
+def is_direction_change(
+    incoming_step: np.ndarray, outgoing_step: np.ndarray, tolerance: float = DIRECTION_CHANGE_TOLERANCE
+) -> bool:
+    """Whether a k-point path turns between two consecutive steps of non-zero length.
+
+    Args:
+        incoming_step: Step into the k-point.
+        outgoing_step: Step out of the k-point.
+        tolerance: Largest difference of the cosine of the angle between the steps from 1 that counts as straight.
+    """
+    cosine = np.dot(incoming_step, outgoing_step) / (np.linalg.norm(incoming_step) * np.linalg.norm(outgoing_step))
+    return bool(abs(cosine - 1.0) > tolerance)
+
+
+def get_high_symmetry_kpoint_indices(kpoints: np.ndarray, tolerance: float = DIRECTION_CHANGE_TOLERANCE) -> List[int]:
+    """Indices of the corners of a k-point path: the first and last k-points and every k-point where it turns.
+
+    Zero-length steps (repeated k-points) are skipped, so a repeated corner is found once.
+
+    Args:
+        kpoints: Cartesian k-points of shape (number of k-points, 3), in path order.
+        tolerance: See `is_direction_change`.
+
+    Returns:
+        Corner indices in ascending order.
+    """
+    steps = np.diff(kpoints, axis=0)
+    nonzero_step_indices = [index for index, step in enumerate(steps) if np.linalg.norm(step) > 0]
+    corner_indices = {0, len(kpoints) - 1}
+    for incoming_index, outgoing_index in zip(nonzero_step_indices, nonzero_step_indices[1:]):
+        if is_direction_change(steps[incoming_index], steps[outgoing_index], tolerance):
+            corner_indices.add(outgoing_index)
+    return sorted(corner_indices)
+
+
+def get_high_symmetry_points(band_structure: BandStructure, labels: Sequence[str] = ()) -> List[Tuple[int, str]]:
+    """(k-point index, label) of each corner of the band structure's k-point path, for `plot_band_structure`.
+
+    Args:
+        band_structure: Band structure whose k-points to search.
+        labels: Names of the corners in path order, e.g. ["L", "Γ", "X"]. Used only if there are as many labels
+            as corners found; otherwise every corner gets an empty label.
+    """
+    corner_indices = get_high_symmetry_kpoint_indices(band_structure.kpoints)
+    if len(labels) != len(corner_indices):
+        labels = [""] * len(corner_indices)
+    return list(zip(corner_indices, labels))
 
 
 def parse_inteqp_band_structure(content: str, spin: int = 1) -> BandStructure:
@@ -77,8 +137,10 @@ def parse_inteqp_band_structure(content: str, spin: int = 1) -> BandStructure:
     shape = (len(band_numbers), len(first_band_rows))
     if shape[0] * shape[1] != len(data):
         raise ValueError("Every band must be given on the same k-points.")
+    kpoints = first_band_rows[:, INTEQP_KPOINT_COLUMNS]
     return BandStructure(
-        kpoint_path_distances=get_kpoint_path_distances(first_band_rows[:, INTEQP_KPOINT_COLUMNS]),
+        kpoints=kpoints,
+        kpoint_path_distances=get_kpoint_path_distances(kpoints),
         band_numbers=band_numbers,
         energies_by_method={
             MEAN_FIELD_METHOD: data[:, INTEQP_MEAN_FIELD_ENERGY_COLUMN].reshape(shape),

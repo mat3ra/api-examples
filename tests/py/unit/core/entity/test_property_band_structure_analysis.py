@@ -7,6 +7,8 @@ from mat3ra.notebooks_utils.core.entity.property.band_structure_analysis import 
     QUASIPARTICLE_METHOD,
     align_to_valence_band_maximum,
     get_band_gaps,
+    get_high_symmetry_kpoint_indices,
+    get_high_symmetry_points,
     get_kpoint_path_distances,
     parse_inteqp_band_structure,
 )
@@ -19,6 +21,13 @@ EXPECTED_DISTANCES = np.array([0.0, 0.5, 1.0])
 MEAN_FIELD_ENERGIES = np.array([[-5.0, -4.0, -3.0], [1.0, 2.0, 1.5], [3.0, 2.5, 4.0]])
 QUASIPARTICLE_ENERGIES = np.array([[-5.5, -4.5, -3.5], [0.5, 1.5, 1.0], [3.5, 3.0, 4.5]])
 NUMBER_OF_VALENCE_BANDS = 2
+
+# Corners of the L - Gamma - X - U - Gamma path of a face-centered cubic Brillouin zone (units of 2 pi / a),
+# with the number of steps from each corner to the next, as in a Quantum ESPRESSO crystal_b k-path.
+FCC_PATH_CORNERS = np.array([[0.5, 0.5, 0.5], [0.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.25, 1.0, 0.25], [0.0, 0.0, 0.0]])
+FCC_PATH_STEPS = [43, 49, 17, 52]
+FCC_PATH_CORNER_INDICES = [0, 43, 92, 109, 161]
+FCC_PATH_LABELS = ["L", "Γ", "X", "U", "Γ"]
 
 
 def build_inteqp_content(spin: int = 1) -> str:
@@ -33,12 +42,22 @@ def build_inteqp_content(spin: int = 1) -> str:
     return "\n".join(lines)
 
 
+def build_kpoint_path(corners: np.ndarray, steps: list) -> np.ndarray:
+    """K-points evenly spaced between consecutive corners, each corner given once, as pw.x expands crystal_b."""
+    segments = [
+        start + (end - start) * np.arange(number_of_steps)[:, np.newaxis] / number_of_steps
+        for start, end, number_of_steps in zip(corners, corners[1:], steps)
+    ]
+    return np.vstack([*segments, corners[-1:]])
+
+
 def test_get_kpoint_path_distances_accumulates_step_lengths():
     np.testing.assert_allclose(get_kpoint_path_distances(KPOINTS), EXPECTED_DISTANCES)
 
 
 def test_parse_inteqp_band_structure_reshapes_bands_by_kpoints():
     band_structure = parse_inteqp_band_structure(build_inteqp_content())
+    np.testing.assert_allclose(band_structure.kpoints, KPOINTS)
     np.testing.assert_allclose(band_structure.kpoint_path_distances, EXPECTED_DISTANCES)
     assert band_structure.band_numbers.tolist() == [1, 2, 3]
     np.testing.assert_allclose(band_structure.energies_by_method[MEAN_FIELD_METHOD], MEAN_FIELD_ENERGIES)
@@ -75,3 +94,29 @@ def test_get_band_gaps_requires_the_band_above_the_valence_bands():
     band_structure = parse_inteqp_band_structure(build_inteqp_content())
     with pytest.raises(ValueError, match="Bands 3 and 4"):
         get_band_gaps(band_structure, number_of_valence_bands=3)
+
+
+def test_get_high_symmetry_kpoint_indices_finds_the_corners_of_a_path():
+    kpoints = build_kpoint_path(FCC_PATH_CORNERS, FCC_PATH_STEPS)
+    assert get_high_symmetry_kpoint_indices(kpoints) == FCC_PATH_CORNER_INDICES
+
+
+def test_get_high_symmetry_kpoint_indices_finds_a_repeated_corner_once():
+    kpoints = build_kpoint_path(FCC_PATH_CORNERS, FCC_PATH_STEPS)
+    kpoints = np.insert(kpoints, 92, kpoints[92], axis=0)
+    assert get_high_symmetry_kpoint_indices(kpoints) == [0, 43, 93, 110, 162]
+
+
+def test_get_high_symmetry_kpoint_indices_of_a_straight_path_are_its_ends():
+    kpoints = build_kpoint_path(FCC_PATH_CORNERS[:2], FCC_PATH_STEPS[:1])
+    assert get_high_symmetry_kpoint_indices(kpoints) == [0, 43]
+
+
+def test_get_high_symmetry_points_names_the_corners_with_matching_labels():
+    band_structure = parse_inteqp_band_structure(build_inteqp_content())
+    assert get_high_symmetry_points(band_structure, ["A", "B", "C"]) == [(0, "A"), (1, "B"), (2, "C")]
+
+
+def test_get_high_symmetry_points_leaves_corners_unnamed_if_the_labels_do_not_match():
+    band_structure = parse_inteqp_band_structure(build_inteqp_content())
+    assert get_high_symmetry_points(band_structure, FCC_PATH_LABELS) == [(0, ""), (1, ""), (2, "")]
