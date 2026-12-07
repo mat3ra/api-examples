@@ -18,6 +18,7 @@ direction. A corner where the path goes on straight cannot be found this way.
 """
 
 import io
+import re
 from typing import Dict, List, NamedTuple, Sequence, Tuple
 
 import numpy as np
@@ -32,6 +33,10 @@ INTEQP_BAND_COLUMN = 1
 INTEQP_KPOINT_COLUMNS = slice(2, 5)
 INTEQP_MEAN_FIELD_ENERGY_COLUMN = 5
 INTEQP_QUASIPARTICLE_ENERGY_COLUMN = 6
+
+# inteqp.inp keyword: number of valence bands interpolated onto the fine k-points. inteqp.x writes them to
+# bandstructure.dat as the lowest bands listed, so the highest valence band is the n-th lowest band listed.
+_NUMBER_OF_VALENCE_BANDS_PATTERN = re.compile(r"^\s*number_val_bands_fine\s+(\d+)", re.MULTILINE)
 
 # A k-point is a corner of the path when the cosine of the angle between the steps into and out of it differs
 # from 1 by more than this; the tolerance of Quantum ESPRESSO's bands.x.
@@ -149,20 +154,34 @@ def parse_inteqp_band_structure(content: str, spin: int = 1) -> BandStructure:
     )
 
 
-def get_valence_band_index(band_structure: BandStructure, number_of_valence_bands: int) -> int:
-    """Row of the highest valence band in the energy arrays.
+def read_number_of_valence_bands(inteqp_input_content: str) -> int:
+    """Number of valence bands in the band structure: `number_val_bands_fine` of an `inteqp.x` input file.
 
     Args:
-        band_structure: Band structure whose band numbers count from 1 at the lowest band of the system.
-        number_of_valence_bands: Number of occupied bands, so the band number of the highest valence band.
+        inteqp_input_content: Text of inteqp.inp.
     """
-    rows = np.flatnonzero(band_structure.band_numbers == number_of_valence_bands)
-    if len(rows) == 0 or number_of_valence_bands + 1 not in band_structure.band_numbers:
+    match = _NUMBER_OF_VALENCE_BANDS_PATTERN.search(inteqp_input_content)
+    if match is None:
+        raise ValueError("number_val_bands_fine not found in the inteqp input.")
+    return int(match.group(1))
+
+
+def get_valence_band_index(band_structure: BandStructure, number_of_valence_bands: int) -> int:
+    """Row of the highest valence band in the energy arrays: the n-th lowest band listed.
+
+    Works whether the band numbers count from the lowest band of the system or from the lowest band listed.
+
+    Args:
+        band_structure: Band structure whose lowest bands are its valence bands, as inteqp.x writes them.
+        number_of_valence_bands: Number of valence bands in the band structure (`number_val_bands_fine`).
+    """
+    number_of_bands = len(band_structure.band_numbers)
+    if not 0 < number_of_valence_bands < number_of_bands:
         raise ValueError(
-            f"Bands {number_of_valence_bands} and {number_of_valence_bands + 1} are needed for the band edges; "
-            f"the band structure has bands {band_structure.band_numbers.tolist()}."
+            f"{number_of_valence_bands} valence bands and at least one conduction band are needed for the band edges; "
+            f"the band structure has {number_of_bands} bands."
         )
-    return int(rows[0])
+    return number_of_valence_bands - 1
 
 
 def align_to_valence_band_maximum(band_structure: BandStructure, number_of_valence_bands: int) -> BandStructure:
@@ -191,10 +210,20 @@ def get_band_gaps(band_structure: BandStructure, number_of_valence_bands: int) -
         number_of_valence_bands: Number of occupied bands.
 
     Returns:
-        Band gap (eV) keyed by method name; negative where the bands overlap.
+        Band gap (eV) keyed by method name; zero or negative where the bands overlap, as in a metal.
     """
     valence_band_index = get_valence_band_index(band_structure, number_of_valence_bands)
     return {
         method: float(np.min(energies[valence_band_index + 1]) - np.max(energies[valence_band_index]))
         for method, energies in band_structure.energies_by_method.items()
     }
+
+
+def has_band_gap(band_structure: BandStructure, number_of_valence_bands: int) -> bool:
+    """Whether every method has a positive band gap along the path; False for a metal or semimetal.
+
+    Args:
+        band_structure: Band structure to analyze.
+        number_of_valence_bands: Number of valence bands in the band structure.
+    """
+    return all(band_gap > 0 for band_gap in get_band_gaps(band_structure, number_of_valence_bands).values())

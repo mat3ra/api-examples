@@ -10,7 +10,10 @@ from mat3ra.notebooks_utils.core.entity.property.band_structure_analysis import 
     get_high_symmetry_kpoint_indices,
     get_high_symmetry_points,
     get_kpoint_path_distances,
+    get_valence_band_index,
+    has_band_gap,
     parse_inteqp_band_structure,
+    read_number_of_valence_bands,
 )
 
 # Three k-points along a bent path of two steps, each of length 0.5.
@@ -102,7 +105,7 @@ def test_get_band_gaps_is_conduction_minimum_minus_valence_maximum():
 
 def test_get_band_gaps_requires_the_band_above_the_valence_bands():
     band_structure = parse_inteqp_band_structure(build_inteqp_content())
-    with pytest.raises(ValueError, match="Bands 3 and 4"):
+    with pytest.raises(ValueError, match="3 valence bands and at least one conduction band"):
         get_band_gaps(band_structure, number_of_valence_bands=3)
 
 
@@ -130,3 +133,34 @@ def test_get_high_symmetry_points_names_the_corners_with_matching_labels():
 def test_get_high_symmetry_points_leaves_corners_unnamed_if_the_labels_do_not_match():
     band_structure = parse_inteqp_band_structure(build_inteqp_content())
     assert get_high_symmetry_points(band_structure, FCC_PATH_LABELS) == [(0, ""), (1, ""), (2, "")]
+
+
+def test_read_number_of_valence_bands_reads_the_fine_grid_keyword():
+    content = "number_val_bands_coarse 6\nnumber_val_bands_fine 4\nnumber_cond_bands_fine 10\n"
+    assert read_number_of_valence_bands(content) == 4
+
+
+def test_read_number_of_valence_bands_requires_the_keyword():
+    with pytest.raises(ValueError, match="number_val_bands_fine"):
+        read_number_of_valence_bands("number_val_bands_coarse 4\n")
+
+
+def test_get_valence_band_index_counts_from_the_lowest_band_listed():
+    # Band numbers that count from the lowest band of the system, with bands 1-4 left out of the interpolation
+    band_structure = parse_inteqp_band_structure(build_inteqp_content())
+    band_structure = band_structure._replace(band_numbers=band_structure.band_numbers + 4)
+    assert get_valence_band_index(band_structure, NUMBER_OF_VALENCE_BANDS) == NUMBER_OF_VALENCE_BANDS - 1
+
+
+def test_has_band_gap_is_true_when_every_method_has_a_gap():
+    band_structure = parse_inteqp_band_structure(build_inteqp_content())
+    assert has_band_gap(band_structure, NUMBER_OF_VALENCE_BANDS)
+
+
+def test_has_band_gap_is_false_when_the_bands_overlap_as_in_a_metal():
+    band_structure = parse_inteqp_band_structure(build_inteqp_content())
+    # The highest valence band of the GW energies rises above the conduction band minimum
+    metal_energies = {**band_structure.energies_by_method}
+    metal_energies[QUASIPARTICLE_METHOD] = QUASIPARTICLE_ENERGIES + np.array([[0.0], [2.0], [0.0]])
+    band_structure = band_structure._replace(energies_by_method=metal_energies)
+    assert not has_band_gap(band_structure, NUMBER_OF_VALENCE_BANDS)

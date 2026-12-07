@@ -28,6 +28,7 @@ def plot_band_structure(
     energy_range: Optional[Tuple[float, float]] = None,
     title: str = "",
     figure_size: Tuple[float, float] = FIGURE_SIZE,
+    show_zero_energy_line: bool = True,
 ) -> Figure:
     """One line per band and method along the k-point path, with one legend entry per method.
 
@@ -42,13 +43,16 @@ def plot_band_structure(
         energy_range: (minimum, maximum) of the energy axis (eV); all bands are shown when omitted.
         title: Figure title.
         figure_size: Width and height of the figure in inches.
+        show_zero_energy_line: Draw the dashed line at 0 eV; turn it off when the energies are not aligned to a
+            reference, e.g. for a metal plotted with absolute energies.
     """
     figure = Figure(figsize=figure_size)
     axes = figure.subplots()
     for method_index, method in enumerate(band_structure.energies_by_method):
         add_method_lines(axes, band_structure, method, f"C{method_index}")
     add_special_points(axes, band_structure, special_points)
-    axes.axhline(0, **FERMI_LEVEL_LINE)
+    if show_zero_energy_line:
+        axes.axhline(0, **FERMI_LEVEL_LINE)
     axes.set_xlim(band_structure.kpoint_path_distances[0], band_structure.kpoint_path_distances[-1])
     if energy_range is not None:
         axes.set_ylim(*energy_range)
