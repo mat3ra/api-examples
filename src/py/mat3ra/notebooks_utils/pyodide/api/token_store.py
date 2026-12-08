@@ -36,10 +36,10 @@ _idb = run_js(
 )
 
 
-async def read() -> dict:
+async def read_token_cache() -> dict:
     result = await _idb.get()
     return json.loads(str(result)) if result else {}
 
 
-async def write(cache: dict) -> None:
+async def write_token_cache(cache: dict) -> None:
     await _idb.set(json.dumps(cache))
