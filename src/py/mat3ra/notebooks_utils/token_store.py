@@ -13,8 +13,8 @@ if is_pyodide_environment():
     from .pyodide.api.token_store import read as _read
     from .pyodide.api.token_store import write as _write
 else:
-    from mat3ra.api_client.tools.auth.token import read as _read  # type: ignore[no-redef]
-    from mat3ra.api_client.tools.auth.token import write as _write  # type: ignore[no-redef]
+    from mat3ra.api_client.tools.auth.token import read_token_cache as _read  # type: ignore[no-redef]
+    from mat3ra.api_client.tools.auth.token import write_token_cache as _write  # type: ignore[no-redef]
 
 
 async def save_token(oidc_url: str, token_data: dict) -> None:
