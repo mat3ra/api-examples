@@ -1555,26 +1555,31 @@
                 ]
             }
         ],
-        "labels": [
+        "atomic_properties": [
             {
-                "id": 0,
-                "value": 0
-            },
-            {
-                "id": 1,
-                "value": 0
-            },
-            {
-                "id": 2,
-                "value": 0
-            },
-            {
-                "id": 3,
-                "value": 1
-            },
-            {
-                "id": 4,
-                "value": 1
+                "name": "atomic_labels",
+                "values": [
+                    {
+                        "id": 0,
+                        "value": 0
+                    },
+                    {
+                        "id": 1,
+                        "value": 0
+                    },
+                    {
+                        "id": 2,
+                        "value": 0
+                    },
+                    {
+                        "id": 3,
+                        "value": 1
+                    },
+                    {
+                        "id": 4,
+                        "value": 1
+                    }
+                ]
             }
         ],
         "constraints": []

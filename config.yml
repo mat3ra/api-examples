@@ -75,7 +75,7 @@ notebooks:
       - ipywidgets
       - tabulate==0.9.0
       - mat3ra-utils
-      - mat3ra-api-client>=2026.11.4.post0
+      - mat3ra-api-client[tools]>=2026.12.3.post0
   - name: dataframe
     packages_pyodide:
       - jinja2
@@ -91,11 +91,11 @@ notebooks:
       - typer
       - emfs:/drive/packages/mat3ra_standata-2026.11.20.post1.dev11+g86bc9f1b-py3-none-any.whl
       - mat3ra-ide
-      - mat3ra-api-client>=2026.11.4.post0
+      - mat3ra-api-client[tools]>=2026.12.3.post0
       - requests
       - mat3ra-ade
       - mat3ra-mode
-      - mat3ra-wode
+      - mat3ra-wode[tools]
       - mat3ra-prode
   - name: torch
     packages_pyodide:
