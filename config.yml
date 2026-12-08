@@ -67,7 +67,22 @@ notebooks:
       - ipywidgets
       - tabulate==0.9.0
       - mat3ra-utils
-      - mat3ra-api-client[tools]>=2026.12.3.post0
+      - emfs:/drive/packages/mat3ra_api_client-2026.12.3.post2.dev11+gb91edfc-py3-none-any.whl  # TEMPORARY SOF-8153
+      - emfs:/drive/packages/mat3ra_ide-2026.12.3.post1.dev1+g21bb473-py3-none-any.whl  # TEMPORARY SOF-8153
+      - emfs:/drive/packages/mat3ra_prode-2026.12.3.post1.dev2+gceee5e2-py3-none-any.whl  # TEMPORARY SOF-8153
+      - emfs:/drive/packages/mat3ra_wode-2026.12.3.post1.dev6+g341c6bb8-py3-none-any.whl  # TEMPORARY SOF-8153
+      - mat3ra-jode  # TEMPORARY SOF-8153
+      - requests  # TEMPORARY SOF-8153
+      - numpy  # TEMPORARY SOF-8153
+      - scipy  # TEMPORARY SOF-8153
+      - jinja2  # TEMPORARY SOF-8153
+      - mat3ra-code  # TEMPORARY SOF-8153
+      - mat3ra-esse  # TEMPORARY SOF-8153
+      - mat3ra-made  # TEMPORARY SOF-8153
+      - mat3ra-mode  # TEMPORARY SOF-8153
+      - mat3ra-ade  # TEMPORARY SOF-8153
+      - mat3ra-periodic-table  # TEMPORARY SOF-8153
+      - mat3ra-standata  # TEMPORARY SOF-8153
   - name: dataframe
     packages_pyodide:
       - jinja2
@@ -79,13 +94,22 @@ notebooks:
       - emfs:/drive/packages/pydantic_core-2.18.2-py3-none-any.whl
       - emfs:/drive/packages/pydantic-2.7.1-py3-none-any.whl
       - mat3ra-standata
-      - mat3ra-ide
-      - mat3ra-api-client[tools]>=2026.12.3.post0
+      - emfs:/drive/packages/mat3ra_ide-2026.12.3.post1.dev1+g21bb473-py3-none-any.whl  # TEMPORARY SOF-8153
+      - emfs:/drive/packages/mat3ra_api_client-2026.12.3.post2.dev11+gb91edfc-py3-none-any.whl  # TEMPORARY SOF-8153
       - requests
       - mat3ra-ade
       - mat3ra-mode
-      - mat3ra-wode[tools]
-      - mat3ra-prode
+      - emfs:/drive/packages/mat3ra_wode-2026.12.3.post1.dev6+g341c6bb8-py3-none-any.whl  # TEMPORARY SOF-8153
+      - emfs:/drive/packages/mat3ra_prode-2026.12.3.post1.dev2+gceee5e2-py3-none-any.whl  # TEMPORARY SOF-8153
+      - mat3ra-jode  # TEMPORARY SOF-8153
+      - numpy  # TEMPORARY SOF-8153
+      - scipy  # TEMPORARY SOF-8153
+      - tabulate  # TEMPORARY SOF-8153
+      - mat3ra-code  # TEMPORARY SOF-8153
+      - mat3ra-esse  # TEMPORARY SOF-8153
+      - mat3ra-made  # TEMPORARY SOF-8153
+      - mat3ra-utils  # TEMPORARY SOF-8153
+      - mat3ra-periodic-table  # TEMPORARY SOF-8153
   - name: torch
     packages_pyodide:
       - emfs:/drive/packages/torch-2.1.0a0-cp311-cp311-emscripten_3_1_45_wasm32.whl
