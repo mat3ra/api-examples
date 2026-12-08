@@ -4,8 +4,8 @@ import urllib.parse
 from typing import Any, Awaitable, Callable, Optional
 
 from mat3ra.api_client import CLIENT_ID, SCOPE
-from mat3ra.api_client.tools.auth import get_oidc_base_url, request_device_flow_state
-from mat3ra.api_client.tools.auth.settings import FORM_HEADERS, REFRESH_TOKEN_ENV_VAR, TOKEN_REQUEST_TIMEOUT_SECONDS
+from mat3ra.api_client.tools.auth import build_oidc_base_url_from_env, request_device_flow_state
+from mat3ra.api_client.tools.auth.settings import FORM_HEADERS, TOKEN_REQUEST_TIMEOUT_SECONDS
 from mat3ra.api_client.tools.auth.token import (
     get_token_data_from_response,
     get_token_request_form_data,
@@ -68,7 +68,7 @@ async def authenticate_oidc(
     show_popup: Optional[Callable[[str, str], None]] = None,
 ) -> dict:
     if oidc_base_url is None:
-        oidc_base_url = get_oidc_base_url()
+        oidc_base_url = build_oidc_base_url_from_env()
     device_flow_state = request_device_flow_state(oidc_base_url, client_id, scope)
     if show_popup is not None:
         show_popup(device_flow_state["verification_uri_complete"], device_flow_state["user_code"])
@@ -83,12 +83,4 @@ async def authenticate_oidc(
     return token_data
 
 
-__all__ = [
-    "FORM_HEADERS",
-    "REFRESH_TOKEN_ENV_VAR",
-    "TOKEN_REQUEST_TIMEOUT_SECONDS",
-    "authenticate_oidc",
-    "get_oidc_base_url",
-    "request_device_flow_state",
-    "store_token_data_in_environment",
-]
+__all__ = ["authenticate_oidc"]

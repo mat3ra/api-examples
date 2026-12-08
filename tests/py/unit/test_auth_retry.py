@@ -63,7 +63,7 @@ async def test_authenticate(monkeypatch, tmp_path, environment_token, token_chec
     api_client.authenticate.return_value.list_accounts.side_effect = token_check_error
     monkeypatch.setattr(auth, "APIClient", api_client)
     monkeypatch.setenv(ACCESS_TOKEN_ENV_VAR, environment_token)
-    await token_store.save_token(auth.get_oidc_base_url(), CACHED_TOKEN_DATA)
+    await token_store.save_token(auth.build_oidc_base_url_from_env(), CACHED_TOKEN_DATA)
 
     await auth.authenticate(globals_dict={})
 
