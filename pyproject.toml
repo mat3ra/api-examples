@@ -21,7 +21,7 @@ jupyterlite = [
 ]
 utils_standata = [
   "mat3ra-utils",
-  "mat3ra-standata @ git+https://github.com/mat3ra/standata.git@0086c44c7792f31ead7f7f9928bc34bf67d3792e",  # standata #173; unpin on release
+  "mat3ra-standata @ git+https://github.com/mat3ra/standata.git@4bf3f90d9c2aa4864b47f20bdf991f348a109b5f",  # standata #173; unpin on release
 ]
 api = [
   "mat3ra-api-client>=2026.11.4.post0",
