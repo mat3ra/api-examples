@@ -24,7 +24,7 @@ utils_standata = [
   "mat3ra-standata",
 ]
 api = [
-  "mat3ra-api-client>=2026.11.4.post0",
+  "mat3ra-api-client[tools]>=2026.12.3.post0",
 ]
 materials = [
   # ase >=3.25.0 is required for supercell to be generated,
@@ -43,7 +43,7 @@ workflows = [
   "mat3ra-notebooks-utils[materials]",
   "mat3ra-esse",
   "mat3ra-mode",
-  "mat3ra-wode",
+  "mat3ra-wode[tools]",
   "mat3ra-ade",
   "mat3ra-prode",
   "mat3ra-ide",
@@ -67,6 +67,7 @@ dev = [
   "pip-tools>=6.13.0",
 ]
 tests = [
+  "jupytext",
   "pydantic",
   "pytest",
   "pytest-asyncio",
@@ -117,6 +118,9 @@ where = ["src/py"]
   "ipython/web/renderjson.*",
 ]
 
+[tool.pytest.ini_options]
+# The mat3ra-notebooks package and scripts/build_notebooks_content.py, which are not part of this distribution.
+pythonpath = ["notebooks/src/py", "scripts"]
 
 [tool.black]
 line-length = 120
