@@ -21,7 +21,7 @@ jupyterlite = [
 ]
 utils_standata = [
   "mat3ra-utils",
-  "mat3ra-standata @ git+https://github.com/mat3ra/standata.git@4bf3f90d9c2aa4864b47f20bdf991f348a109b5f",  # standata #173; unpin on release
+  "mat3ra-standata",
 ]
 api = [
   "mat3ra-api-client[tools]>=2026.12.3.post0",
@@ -36,7 +36,7 @@ materials = [
   "mat3ra-notebooks-utils[utils_standata]",
   "pymatgen==2024.4.13",
   "pymatgen-analysis-defects<=2024.4.23",
-  "mat3ra-made @ git+https://github.com/mat3ra/made.git@98a256f0068427a9076f874f18655adccaa3db62",  # made #308; unpin on release
+  "mat3ra-made",
   "mat3ra-periodic-table"
 ]
 workflows = [
