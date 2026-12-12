@@ -78,7 +78,11 @@ notebooks:
       - jinja2
       - emfs:/drive/packages/pydantic_core-2.18.2-py3-none-any.whl
       - emfs:/drive/packages/pydantic-2.7.1-py3-none-any.whl
-      - mat3ra-standata
+      - pyyaml
+      - pandas
+      - typer
+      - emfs:/drive/packages/mat3ra_esse-2026.11.30.post1.dev3+g0be5d259a-py3-none-any.whl
+      - emfs:/drive/packages/mat3ra_standata-2026.12.11.post1.dev3+g1af647ec-py3-none-any.whl
       - mat3ra-ide
       - mat3ra-api-client[tools]>=2026.12.3.post0
       - requests
