@@ -38,6 +38,8 @@ Notebooks run inside the [Materials Designer](https://docs.mat3ra.com/materials-
 | [Create Twisted Interface (nanoribbons)](other/materials_designer/create_twisted_interface_with_nanoribbons.ipynb) | Twisted interface from nanoribbon building blocks. |
 | [Create Grain Boundary (crystal)](other/materials_designer/create_grain_boundary_crystal.ipynb) | Grain boundary in a bulk crystal. |
 | [Create Grain Boundary (film)](other/materials_designer/create_grain_boundary_film.ipynb) | Grain boundary in a thin film. |
+| [Create Grain Boundary (crystal, symmetric)](other/materials_designer/create_grain_boundary_crystal_symmetric.ipynb) | Symmetric tilt grain boundary in a cubic crystal. |
+| [Create Grain Boundary (film, symmetric)](other/materials_designer/create_grain_boundary_film_symmetric.ipynb) | Symmetric tilt grain boundary in a 2D material. |
 | [Create Nanoribbon](other/materials_designer/create_nanoribbon.ipynb) | Generate a nanoribbon structure. |
 | [Create Nanowire](other/materials_designer/create_nanowire.ipynb) | Generate a nanowire structure. |
 | [Create Nanowire (custom shape)](other/materials_designer/create_nanowire_custom_shape.ipynb) | Nanowire with a user-defined cross-section. |
