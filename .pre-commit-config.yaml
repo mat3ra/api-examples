@@ -1,6 +1,6 @@
 exclude: ^((examples|other)\/.*\/.*\.(py|poscar|csv))
 repos:
-  - repo: https://github.com/Exabyte-io/pre-commit-hooks
+  - repo: https://github.com/mat3ra/pre-commit-hooks
     rev: 2023.9.13
     hooks:
       - id: ruff

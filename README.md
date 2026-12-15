@@ -112,13 +112,13 @@ Follow the steps below in order to setup and view the Jupyter notebooks:
 1. Clone repository:
 
     ```bash
-    git clone https://github.com/Exabyte-io/api-examples.git
+    git clone https://github.com/mat3ra/api-examples.git
     ```
 
     Or, if you have set up SSH keys
 
     ```bash
-    git clone git@github.com:Exabyte-io/api-examples.git
+    git clone git@github.com:mat3ra/api-examples.git
     ```
 
     In case for some reason git-lfs was not installed at the time of cloning, the files can be pulled after installing git-lfs, through `git lfs pull`.
@@ -189,7 +189,7 @@ If you would like to add new examples or adjust existing ones, please consider t
 
 ## Development
 
-To run NBs locally with JupyterLite use `https://github.com/Exabyte-io/jupyterlite` repo to build and run the server.
+To run NBs locally with JupyterLite use `https://github.com/mat3ra/jupyterlite` repo to build and run the server.
 
 
 For local API development with WebApp set the variables in the first cell of the notebooks as follows:
