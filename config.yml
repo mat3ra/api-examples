@@ -30,7 +30,11 @@ notebooks:
       - mp-pyrho==0.5.1
       - pymatgen-analysis-defects<=2024.4.23
       - mat3ra-periodic-table
-      - mat3ra-made
+      # TEMPORARY (SOF-8142): test feature/SOF-8142 made wheel (6ac429de) in Netlify/Jenkins; revert before merge
+      - mat3ra-code
+      - mat3ra-esse
+      - mat3ra-utils>=2026.7.8.post0
+      - emfs:/drive/packages/mat3ra_made-2026.12.10.post1.dev1+g6ac429de-py3-none-any.whl
   # packages below are used when made is installed from GH wheel (made should be installed from below)
   #    - https://exabyte-io.github.io/made/mat3ra_made-0.1.dev1+ge64d360b8-py3-none-any.whl
   #    - mat3ra-code
