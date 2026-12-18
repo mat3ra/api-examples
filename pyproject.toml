@@ -24,7 +24,7 @@ utils_standata = [
   "mat3ra-standata",
 ]
 api = [
-  "mat3ra-api-client[tools]>=2026.12.3.post0",
+  "mat3ra-api-client[tools]>=2026.12.14.post0",
 ]
 materials = [
   # ase >=3.25.0 is required for supercell to be generated,
