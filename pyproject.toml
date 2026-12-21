@@ -21,7 +21,7 @@ jupyterlite = [
 ]
 utils_standata = [
   "mat3ra-utils",
-  "mat3ra-standata",
+  "mat3ra-standata @ git+https://github.com/mat3ra/standata.git@4a8f606ef92f8134b48c1d06e07f92e4c17362e6",  # standata feature/SOF-8097-bulk-average; unpin on its release
 ]
 api = [
   "mat3ra-api-client[tools]>=2026.12.3.post0",
