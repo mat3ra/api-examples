@@ -6,6 +6,11 @@
 # The default packages are installed for all the notebooks.
 default:
     packages_pyodide:
+      # TEMPORARY (SOF-8101): branch esse and standata wheels for the JupyterLite preview; revert before merge
+      - emfs:/drive/packages/mat3ra_esse-2026.11.30.post1.dev4+ga98325836-py3-none-any.whl
+      - emfs:/drive/packages/mat3ra_standata-2026.12.11.post1.dev6+g032376d9-py3-none-any.whl
+      - exabyte-json-include
+      - pandas
       - mat3ra-notebooks-utils
 notebooks:
   - name: made
