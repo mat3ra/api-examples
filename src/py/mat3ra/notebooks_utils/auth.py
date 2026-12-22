@@ -15,8 +15,10 @@ import os
 
 import requests
 from mat3ra.api_client import ACCESS_TOKEN_ENV_VAR, APIClient, AuthContext
+from mat3ra.api_client.tools.auth import build_oidc_base_url_from_env
+from mat3ra.api_client.tools.auth.token import store_token_data_in_environment
 
-from .core.api.auth import authenticate_oidc, get_oidc_base_url, store_token_data_in_environment
+from .core.api.auth import authenticate_oidc
 from .io import get_data
 from .ipython.ui import show_device_flow_popup
 from .primitive.environment import is_pyodide_environment
@@ -27,7 +29,7 @@ REFRESH_TOKEN_ENV_VAR = "OIDC_REFRESH_TOKEN"
 
 
 async def _authenticate_oidc_with_cache(force=False):
-    oidc_url = get_oidc_base_url()
+    oidc_url = build_oidc_base_url_from_env()
     access_token = os.environ.get(ACCESS_TOKEN_ENV_VAR)
     token_data = {"access_token": access_token} if access_token else await load_token(oidc_url)
 

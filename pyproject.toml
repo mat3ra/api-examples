@@ -24,20 +24,15 @@ utils_standata = [
   "mat3ra-standata @ git+https://github.com/mat3ra/standata.git@4a8f606ef92f8134b48c1d06e07f92e4c17362e6",  # standata feature/SOF-8097-bulk-average; unpin on its release
 ]
 api = [
-  "mat3ra-api-client[tools]>=2026.12.3.post0",
+  "mat3ra-api-client[tools]>=2026.12.22.post1",
 ]
 materials = [
   # ase >=3.25.0 is required for supercell to be generated,
   # otherwise on 3.21.1 we encountered negative number of atoms during supercell generation
   "ase>=3.25.0",
-  # version of numpy is required for pymatgen 2024.4.13
-  "numpy<=1.26.4",
   "mat3ra-notebooks-utils[auxilary]",
   "mat3ra-notebooks-utils[utils_standata]",
-  "pymatgen==2024.4.13",
-  "pymatgen-analysis-defects<=2024.4.23",
-  "mat3ra-made @ git+https://github.com/mat3ra/made.git@47b54d9214d729ffdc6f0b2c99c72b3b6981fd20",  # made feature/SOF-8151 (mat3ra/made#315); unpin on its release
-  "mat3ra-periodic-table"
+  "mat3ra-made[tools] @ git+https://github.com/mat3ra/made.git@47b54d9214d729ffdc6f0b2c99c72b3b6981fd20",  # made feature/SOF-8151 (mat3ra/made#315); unpin on its release
 ]
 workflows = [
   "mat3ra-notebooks-utils[materials]",
