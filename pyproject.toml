@@ -24,20 +24,15 @@ utils_standata = [
   "mat3ra-standata",
 ]
 api = [
-  "mat3ra-api-client[tools]>=2026.12.14.post0",
+  "mat3ra-api-client[tools]>=2026.12.22.post1",
 ]
 materials = [
   # ase >=3.25.0 is required for supercell to be generated,
   # otherwise on 3.21.1 we encountered negative number of atoms during supercell generation
   "ase>=3.25.0",
-  # version of numpy is required for pymatgen 2024.4.13
-  "numpy<=1.26.4",
   "mat3ra-notebooks-utils[auxilary]",
   "mat3ra-notebooks-utils[utils_standata]",
-  "pymatgen==2024.4.13",
-  "pymatgen-analysis-defects<=2024.4.23",
-  "mat3ra-made",
-  "mat3ra-periodic-table"
+  "mat3ra-made[tools]>=2026.12.21.post0",
 ]
 workflows = [
   "mat3ra-notebooks-utils[materials]",
