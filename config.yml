@@ -35,7 +35,7 @@ notebooks:
       - mat3ra-utils
       - numpy
       - scipy
-      - emfs:/drive/packages/mat3ra_made-2026.12.10.post1.dev45+g22b5ea18-py3-none-any.whl
+      - emfs:/drive/packages/mat3ra_made-2026.12.21.post1.dev47+ge4f0805c-py3-none-any.whl
   # packages below are used when made is installed from GH wheel (made should be installed from below)
   #    - https://exabyte-io.github.io/made/mat3ra_made-0.1.dev1+ge64d360b8-py3-none-any.whl
   #    - mat3ra-code
