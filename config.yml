@@ -60,7 +60,8 @@ notebooks:
       - pyyaml
       - pandas
       - typer
-      - emfs:/drive/packages/mat3ra_standata-2026.12.11.post1.dev19+g7a843a81-py3-none-any.whl
+      - emfs:/drive/packages/mat3ra_standata-2026.12.11.post1.dev34+g44abea51-py3-none-any.whl
+      - emfs:/drive/packages/mat3ra_utils-2026.12.6.post1.dev5+gea4807a-py3-none-any.whl
 #      - mat3ra-notebooks-utils[utils_standata]
   - name: analyze_convex_hull
     packages_pyodide:
@@ -89,7 +90,8 @@ notebooks:
       - pyyaml
       - pandas
       - typer
-      - emfs:/drive/packages/mat3ra_standata-2026.12.11.post1.dev19+g7a843a81-py3-none-any.whl
+      - emfs:/drive/packages/mat3ra_standata-2026.12.11.post1.dev34+g44abea51-py3-none-any.whl
+      - emfs:/drive/packages/mat3ra_utils-2026.12.6.post1.dev5+gea4807a-py3-none-any.whl
       - mat3ra-ide
       - mat3ra-api-client[tools]>=2026.12.22.post1
       - requests
