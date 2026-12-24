@@ -1,6 +1,6 @@
 site_name: Mat3ra API Examples
 docs_dir: .
-repo_url: https://github.com/Exabyte-io/api-examples
+repo_url: https://github.com/mat3ra/api-examples
 
 theme:
   name: material
