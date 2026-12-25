@@ -1,20 +1,20 @@
-"""Band structures along a k-point path: parsing, high-symmetry points, alignment to the valence band maximum
-(VBM) and band gaps.
+"""Compares band structures of different methods on a shared k-point path, e.g. mean-field (DFT) and GW
+bands from BerkeleyGW: parsing, high-symmetry points, alignment of each method to its own valence band
+maximum (VBM), and band gaps per method. Single-job parsing for the platform is done by express.
 
-No display. Kept apart from `analysis.py`, which imports pymatgen's phase diagram module at load time;
-that module needs tqdm, which JupyterLite does not install.
+No display. Kept apart from `analysis.py`, whose pymatgen phase diagram import needs tqdm, which JupyterLite
+does not install.
 
-The parser reads the `bandstructure.dat` file written by BerkeleyGW's `inteqp.x`, which interpolates
-the GW quasiparticle corrections from a coarse k-point grid onto a fine k-point path. Each row is
+Reads `bandstructure.dat` from BerkeleyGW's `inteqp.x` (GW corrections interpolated onto a fine k-point
+path), with rows band by band, each over the k-points in path order:
 
     spin, band, kx, ky, kz, E_mean_field, E_quasiparticle, E_quasiparticle - E_mean_field
 
-with the k-point in Cartesian coordinates and the energies in eV. The rows run over the k-points for the
-first band, then over the k-points for the next band, and so on.
+k-points are Cartesian (1/bohr), energies in eV; one spin channel is read at a time. The number of valence
+bands, needed for the VBM and band gaps, is `number_val_bands_fine` in `inteqp.inp`.
 
-None of the outputs name the high-symmetry points, so they are found from the k-points themselves, the way
-Quantum ESPRESSO's `bands.x` does: the first and last k-points, and every k-point where the path changes
-direction. A corner where the path goes on straight cannot be found this way.
+The file does not label high-symmetry points, so, as in Quantum ESPRESSO's `bands.x`, they are the first and
+last k-points and every k-point where the path changes direction; a corner on a straight line is missed.
 """
 
 import io
@@ -22,8 +22,6 @@ import re
 from typing import Dict, List, NamedTuple, Sequence, Tuple
 
 import numpy as np
-
-# TODO: move this to Prode
 
 MEAN_FIELD_METHOD = "mean-field"
 QUASIPARTICLE_METHOD = "GW"
