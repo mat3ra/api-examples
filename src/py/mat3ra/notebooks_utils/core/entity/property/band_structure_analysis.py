@@ -15,11 +15,17 @@ bands, needed for the VBM and band gaps, is `number_val_bands_fine` in `inteqp.i
 
 The file does not label high-symmetry points, so, as in Quantum ESPRESSO's `bands.x`, they are the first and
 last k-points and every k-point where the path changes direction; a corner on a straight line is missed.
+They are best found from `eqp.dat`, which `inteqp.x` writes with the same k-points in crystal coordinates and 9
+decimals: the 5 decimals of `bandstructure.dat` give false corners on a dense path. `eqp.dat` has a header line
+per k-point, followed by one row per spin and band:
+
+    kx, ky, kz, number of rows
+    spin, band, E_mean_field, E_quasiparticle
 """
 
 import io
 import re
-from typing import Dict, List, NamedTuple, Sequence, Tuple
+from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -31,6 +37,10 @@ INTEQP_BAND_COLUMN = 1
 INTEQP_KPOINT_COLUMNS = slice(2, 5)
 INTEQP_MEAN_FIELD_ENERGY_COLUMN = 5
 INTEQP_QUASIPARTICLE_ENERGY_COLUMN = 6
+
+# Columns of the header line of each k-point in eqp.dat
+EQP_KPOINT_COLUMNS = slice(0, 3)
+EQP_NUMBER_OF_ROWS_COLUMN = 3
 
 # inteqp.inp keyword: number of valence bands interpolated onto the fine k-points. inteqp.x writes them to
 # bandstructure.dat as the lowest bands listed, so the highest valence band is the n-th lowest band listed.
@@ -90,7 +100,8 @@ def get_high_symmetry_kpoint_indices(kpoints: np.ndarray, tolerance: float = DIR
     Zero-length steps (repeated k-points) are skipped, so a repeated corner is found once.
 
     Args:
-        kpoints: Cartesian k-points of shape (number of k-points, 3), in path order.
+        kpoints: k-points of shape (number of k-points, 3), in path order, in Cartesian or crystal coordinates:
+            a straight line is straight in both.
         tolerance: See `is_direction_change`.
 
     Returns:
@@ -105,15 +116,22 @@ def get_high_symmetry_kpoint_indices(kpoints: np.ndarray, tolerance: float = DIR
     return sorted(corner_indices)
 
 
-def get_high_symmetry_points(band_structure: BandStructure, labels: Sequence[str] = ()) -> List[Tuple[int, str]]:
+def get_high_symmetry_points(
+    band_structure: BandStructure, labels: Sequence[str] = (), crystal_kpoints: Optional[np.ndarray] = None
+) -> List[Tuple[int, str]]:
     """(k-point index, label) of each corner of the band structure's k-point path, for `plot_band_structure`.
 
     Args:
         band_structure: Band structure whose k-points to search.
         labels: Names of the corners in path order, e.g. ["L", "Γ", "X"]. Used only if there are as many labels
             as corners found; otherwise every corner gets an empty label.
+        crystal_kpoints: The same k-points from `parse_eqp_crystal_kpoints`, to find the corners from; the less
+            precise k-points of the band structure are used when omitted.
     """
-    corner_indices = get_high_symmetry_kpoint_indices(band_structure.kpoints)
+    kpoints = band_structure.kpoints if crystal_kpoints is None else crystal_kpoints
+    if len(kpoints) != len(band_structure.kpoints):
+        raise ValueError(f"{len(kpoints)} crystal k-points given for {len(band_structure.kpoints)} in the bands.")
+    corner_indices = get_high_symmetry_kpoint_indices(kpoints)
     if len(labels) != len(corner_indices):
         labels = [""] * len(corner_indices)
     return list(zip(corner_indices, labels))
@@ -150,6 +168,27 @@ def parse_inteqp_band_structure(content: str, spin: int = 1) -> BandStructure:
             QUASIPARTICLE_METHOD: data[:, INTEQP_QUASIPARTICLE_ENERGY_COLUMN].reshape(shape),
         },
     )
+
+
+def parse_eqp_crystal_kpoints(content: str) -> np.ndarray:
+    """K-points of an `inteqp.x` `eqp.dat` file, in crystal coordinates and path order.
+
+    Args:
+        content: Text of the file.
+
+    Returns:
+        K-points of shape (number of k-points, 3), the same ones as in `bandstructure.dat`.
+    """
+    # Header lines and energy rows both have four columns, so the file reads as one table.
+    lines = np.loadtxt(io.StringIO(content), ndmin=2)
+    if len(lines) == 0:
+        raise ValueError("No k-points in the eqp.dat file.")
+    number_of_rows = int(lines[0, EQP_NUMBER_OF_ROWS_COLUMN])
+    headers = lines[:: number_of_rows + 1]
+    is_complete = len(lines) == len(headers) * (number_of_rows + 1)
+    if not is_complete or np.any(headers[:, EQP_NUMBER_OF_ROWS_COLUMN] != number_of_rows):
+        raise ValueError("Every k-point in the eqp.dat file must have the same number of energies.")
+    return headers[:, EQP_KPOINT_COLUMNS]
 
 
 def read_number_of_valence_bands(inteqp_input_content: str) -> int:

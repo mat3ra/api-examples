@@ -12,6 +12,7 @@ from mat3ra.notebooks_utils.core.entity.property.band_structure_analysis import 
     get_kpoint_path_distances,
     get_valence_band_index,
     has_band_gap,
+    parse_eqp_crystal_kpoints,
     parse_inteqp_band_structure,
     read_number_of_valence_bands,
 )
@@ -41,6 +42,8 @@ FCC_PATH_LABELS = ["Γ", "X", "W", "K", "Γ", "L", "U", "W", "L", "U", "X"]
 FCC_PATH_CORNERS = np.array([FCC_SYMMETRY_POINTS[label] for label in FCC_PATH_LABELS])
 FCC_PATH_STEPS = [10] * (len(FCC_PATH_LABELS) - 1)
 FCC_PATH_CORNER_INDICES = list(range(0, 101, 10))
+# Steps between corners at which the 5 decimals of bandstructure.dat give false corners
+DENSE_PATH_STEPS = 700
 
 
 def build_inteqp_content(spin: int = 1) -> str:
@@ -52,6 +55,15 @@ def build_inteqp_content(spin: int = 1) -> str:
             quasiparticle = QUASIPARTICLE_ENERGIES[band_index, kpoint_index]
             values = [spin, band_index + 1, *kpoint, mean_field, quasiparticle, quasiparticle - mean_field]
             lines.append(" ".join(str(value) for value in values))
+    return "\n".join(lines)
+
+
+def build_eqp_content(crystal_kpoints: np.ndarray, number_of_bands: int = 2) -> str:
+    """Text of an `inteqp.x` eqp.dat: a header line per k-point, then one row per band."""
+    lines = []
+    for kpoint in crystal_kpoints:
+        lines.append(" ".join(f"{value:.9f}" for value in kpoint) + f" {number_of_bands}")
+        lines.extend(f"1 {band_index + 1} {band_index}.0 {band_index}.5" for band_index in range(number_of_bands))
     return "\n".join(lines)
 
 
@@ -133,6 +145,34 @@ def test_get_high_symmetry_points_names_the_corners_with_matching_labels():
 def test_get_high_symmetry_points_leaves_corners_unnamed_if_the_labels_do_not_match():
     band_structure = parse_inteqp_band_structure(build_inteqp_content())
     assert get_high_symmetry_points(band_structure, FCC_PATH_LABELS) == [(0, ""), (1, ""), (2, "")]
+
+
+def test_parse_eqp_crystal_kpoints_reads_the_header_lines():
+    np.testing.assert_allclose(parse_eqp_crystal_kpoints(build_eqp_content(KPOINTS)), KPOINTS)
+
+
+def test_parse_eqp_crystal_kpoints_rejects_an_incomplete_file():
+    content = build_eqp_content(KPOINTS).rsplit("\n", 1)[0]
+    with pytest.raises(ValueError, match="same number of energies"):
+        parse_eqp_crystal_kpoints(content)
+
+
+def test_get_high_symmetry_points_finds_the_corners_of_a_dense_path_from_crystal_kpoints():
+    # The corners are the same in any basis, so the path stands for both files, with the decimals of each
+    kpoints = build_kpoint_path(FCC_PATH_CORNERS, [DENSE_PATH_STEPS] * len(FCC_PATH_STEPS))
+    band_structure = parse_inteqp_band_structure(build_inteqp_content())._replace(kpoints=np.round(kpoints, 5))
+    crystal_kpoints = parse_eqp_crystal_kpoints(build_eqp_content(kpoints))
+    points = get_high_symmetry_points(band_structure, FCC_PATH_LABELS, crystal_kpoints)
+    expected_indices = [index * DENSE_PATH_STEPS for index in range(len(FCC_PATH_LABELS))]
+    assert points == list(zip(expected_indices, FCC_PATH_LABELS))
+    # Rounding to the 5 decimals of bandstructure.dat makes the path look bent between the corners
+    assert len(get_high_symmetry_points(band_structure)) > len(FCC_PATH_LABELS)
+
+
+def test_get_high_symmetry_points_rejects_crystal_kpoints_of_another_path():
+    band_structure = parse_inteqp_band_structure(build_inteqp_content())
+    with pytest.raises(ValueError, match="2 crystal k-points given for 3"):
+        get_high_symmetry_points(band_structure, crystal_kpoints=KPOINTS[:2])
 
 
 def test_read_number_of_valence_bands_reads_the_fine_grid_keyword():
