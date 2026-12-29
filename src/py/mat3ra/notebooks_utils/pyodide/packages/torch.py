@@ -13,6 +13,7 @@ Usage:
 import sys
 import types
 from collections import namedtuple
+from typing import Callable, Dict
 
 import numpy as np
 import torch
@@ -21,7 +22,7 @@ import torch
 EigRet = namedtuple("linalg_eig", ["eigenvalues", "eigenvectors"])  # type: ignore
 EighRet = namedtuple("linalg_eigh", ["eigenvalues", "eigenvectors"])  # type: ignore
 LUFactorReturn = namedtuple("LUFactorReturn", ["LU", "pivots"])
-_OMEGACONF_RESOLVERS = {}
+_OMEGACONF_RESOLVERS: Dict[str, Callable] = {}
 
 
 class _DictConfig(dict):
@@ -438,11 +439,11 @@ def patch_torch_distributed():
     # state_dict stubs
     _sd_mod = sys.modules["torch.distributed.checkpoint.state_dict"]
     _sd_mod.get_model_state_dict = lambda model, *a, **k: model.state_dict() if hasattr(model, "state_dict") else {}
-    _sd_mod.set_model_state_dict = (
-        lambda model, sd, *a, **k: model.load_state_dict(sd) if hasattr(model, "load_state_dict") else None
+    _sd_mod.set_model_state_dict = lambda model, sd, *a, **k: (
+        model.load_state_dict(sd) if hasattr(model, "load_state_dict") else None
     )
-    _sd_mod.get_optimizer_state_dict = (
-        lambda model, optim, *a, **k: optim.state_dict() if hasattr(optim, "state_dict") else {}
+    _sd_mod.get_optimizer_state_dict = lambda model, optim, *a, **k: (
+        optim.state_dict() if hasattr(optim, "state_dict") else {}
     )
     _sd_mod.get_state_dict = lambda model, *a, **k: model.state_dict() if hasattr(model, "state_dict") else {}
     _sd_mod.set_state_dict = lambda model, sd, *a, **k: None
