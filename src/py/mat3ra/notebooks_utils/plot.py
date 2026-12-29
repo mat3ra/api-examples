@@ -3,6 +3,7 @@ from .ipython.plot._matplotlib import (
     display_matplotlib_figure,
     plot_distribution_function,
     plot_series,
+    save_matplotlib_figure_as_png,
 )
 from .ipython.plot._plotly import (
     create_realtime_plot,
@@ -19,6 +20,7 @@ __all__ = [
     "display_matplotlib_figure",
     "plot_distribution_function",
     "plot_series",
+    "save_matplotlib_figure_as_png",
     "create_scatter_plot_2d",
     "create_realtime_plot",
     "create_update_callback",

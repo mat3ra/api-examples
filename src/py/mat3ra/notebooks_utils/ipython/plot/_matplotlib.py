@@ -8,6 +8,8 @@ from matplotlib.figure import Figure as MatplotlibFigure
 
 from ...primitive.environment import is_pyodide_environment
 
+DEFAULT_PNG_DOTS_PER_INCH = 150
+
 
 def configure_matplotlib_renderer() -> None:
     if is_pyodide_environment():
@@ -20,6 +22,20 @@ def display_matplotlib_figure(figure: MatplotlibFigure) -> None:
     buffer.seek(0)
     display(Image(buffer.read()))
     plt.close(figure)
+
+
+def save_matplotlib_figure_as_png(
+    figure: MatplotlibFigure, file_path: str, dots_per_inch: int = DEFAULT_PNG_DOTS_PER_INCH
+) -> None:
+    """
+    Save a figure as a PNG file, trimmed to its content.
+
+    Args:
+        figure: The figure to save.
+        file_path: Path of the PNG file to write.
+        dots_per_inch: Resolution of the image.
+    """
+    figure.savefig(file_path, format="png", dpi=dots_per_inch, bbox_inches="tight")
 
 
 def plot_distribution_function(
